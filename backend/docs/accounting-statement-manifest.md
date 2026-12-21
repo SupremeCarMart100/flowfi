@@ -98,6 +98,19 @@ totals from the statement bytes and compares them to the manifest. It returns
 `{ ok: true, rowCount, totals }` on success, or `{ ok: false, mismatches }`
 listing each field that did not match (`digest`, `rowCount`, or `totals`).
 
+## Source-event lineage
+
+Every exported journal line now carries its own immutable source-event
+lineage — event id, transaction hash, ledger sequence, network, and mapping
+rule version — rather than relying on header-only provenance. Line ids are
+deterministic from those fields, so identical re-exports are stable and
+reversals link explicitly to the original line without rewriting it. Lines
+whose source event is missing, ambiguous, or incomplete are rejected before
+any part of a batch is persisted.
+
+See [Accounting interchange schema](./accounting-interchange-schema.md) for the
+field definitions, stability guarantees, query path, and rollout notes.
+
 ## Token metadata changes
 
 A statement's display and fiat columns are derived from token metadata observed
@@ -115,3 +128,5 @@ for observation fields, flag codes and the operator resolution workflow.
   consumers; consumers should ignore unknown fields within a known version.
 - Historical metadata flags are stored in separate additive tables; manifests
   and statement rows keep their existing shape.
+- Per-line source-event lineage is stored in a new additive table and emitted
+  as additional line fields; existing statement downloads remain valid.
